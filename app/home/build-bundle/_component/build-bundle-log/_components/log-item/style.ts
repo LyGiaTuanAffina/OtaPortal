@@ -37,6 +37,11 @@ const style = {
     color: "white",
     fontFamily: "ui-monospace,Menlo,Consolas,monospace",
     borderRadius: "10px",
+    maxHeight: "300px",
+    display: "flex",
+    flexDirection: "column",
+    width: "900px",
+    overflow: "auto",
   },
 } satisfies Record<string, SxProps<Theme>>;
 

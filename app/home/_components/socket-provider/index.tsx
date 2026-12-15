@@ -8,9 +8,10 @@ import {
   useState,
 } from "react";
 
-import { BundleEventMap, Status } from "@/utils/api/dto/app-event";
+import { BundleEvent, BundleEventMap } from "@/utils/api/dto/app-event";
 import Cookies from "js-cookie";
 import { io, Socket } from "socket.io-client";
+import EventType from "./event-type";
 
 export const SocketContext = createContext<{
   bundleEventMap: BundleEventMap;
@@ -33,32 +34,25 @@ const SocketProvider = ({ children }: { children: ReactNode }) => {
         reconnectionAttempts: 5,
       });
 
+      connection.current?.on(EventType.CURRENT_STATUS, setBundleEventMap);
+
       connection.current?.on(
-        "BUNDLE_STATUS",
-        (_bundleEventMap: BundleEventMap) => {
-          if (Object.values(_bundleEventMap).length !== 1) {
-            setBundleEventMap(_bundleEventMap);
-          } else {
-            Object.keys(_bundleEventMap).forEach((key) => {
-              const _key = key as keyof typeof Status;
-              let bundleEvents = bundleEventMap[_key];
-              if (!bundleEvents) {
-                bundleEvents = [];
-              }
-
-              bundleEvents = [
-                ...bundleEvents,
-                ...(_bundleEventMap[_key] ?? []),
-              ];
-
-              bundleEventMap[_key] = bundleEvents;
-            });
-            setBundleEventMap({ ...bundleEventMap });
+        EventType.NEW_STATUS,
+        (bundleEvent: BundleEvent) => {
+          const _key = bundleEvent.status;
+          let bundleEvents = bundleEventMap[_key];
+          if (!bundleEvents) {
+            bundleEvents = [];
           }
-        },
+          bundleEvents = [...bundleEvents, bundleEvent];
+          bundleEventMap[_key] = bundleEvents;
+          setBundleEventMap({ ...bundleEventMap });
+        }
       );
+
+      connection.current?.on(EventType.RESET_STATUS, () => {});
     });
-  }, []);
+  }, [bundleEventMap, setBundleEventMap]);
 
   const disconnectSocket = () => {
     // connection.current?.disconnect();

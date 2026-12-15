@@ -26,9 +26,13 @@ const LogItem = ({ title, subTitle, consoleLogs }: LogItemType) => {
 
       <Box sx={[style.consoleContainer, open && style.activeConsoleContainer]}>
         <Box sx={style.console}>
-          {consoleLogs.map((consoleLog, index) => {
-            return <Box key={index}>{consoleLog}</Box>;
-          })}
+          {consoleLogs.map((consoleLog, index) => (
+            <Box key={index}>
+              {consoleLog.split(/\r\n|\r|\n/).map((subConsoleLog, subIndex) => (
+                <Box key={`${index}-${subIndex}`}>{subConsoleLog}</Box>
+              ))}
+            </Box>
+          ))}
         </Box>
       </Box>
     </Button>

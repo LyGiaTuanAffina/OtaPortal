@@ -1,14 +1,14 @@
 "use client";
 import AppButton from "@/app/_components/app-button";
+import AppSearchBar from "@/app/_components/app-search-bar";
 import AppTable from "@/app/_components/app-table";
 import { App } from "@/utils/api/handlers/add-app-handler";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
-import AddAppDialog from "./_component/add-app-dialog";
 import { Box } from "@mui/system";
-import style from "./style";
-import AppSearchBar from "@/app/_components/app-search-bar";
+import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
 import useUpdateQuery from "../_custom-hook/use-update-query";
+import AddAppDialog from "./_component/add-app-dialog";
+import style from "./style";
 
 type ClientComponentType = {
   getAppResponse?: BaseGetResponse<App>;
@@ -21,18 +21,14 @@ const ClientComponent = ({
   from,
   quanity,
 }: ClientComponentType) => {
-  if (!getAppResponse) {
-    return <></>;
-  }
-
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
   const updateQuery = useUpdateQuery();
 
   const apps = useMemo(() => {
-    return getAppResponse.list;
-  }, [getAppResponse.list]);
+    return getAppResponse ? getAppResponse.list : [];
+  }, [getAppResponse]);
 
   const openDialog = useCallback(() => {
     setOpen(true);
@@ -46,7 +42,7 @@ const ClientComponent = ({
     (newFrom: number) => {
       updateQuery([{ key: "from", value: `${newFrom}` }]);
     },
-    [updateQuery],
+    [updateQuery]
   );
 
   const onQuanityChange = useCallback(
@@ -56,14 +52,14 @@ const ClientComponent = ({
         { key: "from", value: `0` },
       ]);
     },
-    [updateQuery],
+    [updateQuery]
   );
 
   const onSearchClick = useCallback(
     (data: Record<string, string>) => {
       updateQuery([{ key: "name", value: data.name }]);
     },
-    [updateQuery],
+    [updateQuery]
   );
 
   const fields: { label: string; key: keyof (typeof apps)[0] }[] = [
@@ -73,6 +69,10 @@ const ClientComponent = ({
     { label: "Ngày tạo", key: "createdAt" },
     { label: "Mô tả", key: "description" },
   ];
+
+  if (!getAppResponse) {
+    return <></>;
+  }
 
   return (
     <>

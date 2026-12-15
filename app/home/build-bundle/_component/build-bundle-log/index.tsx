@@ -16,7 +16,6 @@ const BuildBundleLog = () => {
               return item.message;
             })
           : [];
-        console.log("ggg", consoleLogs);
         return (
           <LogItem
             key={_key}
