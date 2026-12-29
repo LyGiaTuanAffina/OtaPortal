@@ -5,21 +5,15 @@ import { useEffect, useState } from "react";
 import useSocket from "../_custom-hook/use-socket";
 import BuildBundleLog from "./_component/build-bundle-log";
 import BuildBundleForm from "./_component/bulid-bundle-form";
+import { Status } from "@/utils/api/dto/app-event";
 
 const ClientComponent = () => {
-  const [showForm, setShowForm] = useState(true);
-  const { bundleEventMap } = useSocket();
+  const [showForm, setShowForm] = useState(false);
+  const { currentStatus } = useSocket();
 
   useEffect(() => {
-    if (
-      Object.values(bundleEventMap).length === 1 &&
-      bundleEventMap.AVAILABLE
-    ) {
-      setShowForm(true);
-    } else {
-      setShowForm(false);
-    }
-  }, [bundleEventMap]);
+    setShowForm(currentStatus === Status.AVAILABLE);
+  }, [currentStatus]);
 
   return (
     <>
