@@ -40,6 +40,22 @@ export const rollbackBuildStatus = async (isReset: boolean) => {
   return restResponse;
 };
 
+// Backend chỉ cho đẩy lại ở bước BUNDLE_SUCCESS nên khi đang lỗi phải lùi về
+// bước đó trước
+export const uploadBundleAgain = async (isUploadFail: boolean) => {
+  const token = (await cookies()).get("token")?.value;
+  if (isUploadFail) {
+    const rollbackResponse = await ApiClient.rollbackBuildStatus(
+      { isReset: false },
+      token,
+    );
+    if (rollbackResponse.status !== 200) {
+      return rollbackResponse;
+    }
+  }
+  return await ApiClient.uploadBundle(token);
+};
+
 export const clonetInstallPackage = async (
   request: CloneInstallPacakageRequest,
 ) => {

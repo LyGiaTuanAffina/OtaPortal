@@ -55,6 +55,11 @@ const Menu = () => {
       subTitle: "User",
       path: "/home/user",
     },
+    {
+      title: "Danh sách lỗi",
+      subTitle: "Error report",
+      path: "/home/error-report",
+    },
   ]);
   return (
     <Box sx={style.menu}>

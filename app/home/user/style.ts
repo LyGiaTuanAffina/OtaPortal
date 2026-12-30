@@ -13,6 +13,8 @@ const style = {
     display: "flex",
     width: "100%",
     justifyContent: "end",
+    alignItems: "center",
+    gap: "10px",
   },
 } satisfies Record<string, SxProps<Theme>>;
 

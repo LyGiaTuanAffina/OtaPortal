@@ -6,6 +6,7 @@ import { Box } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import useUpdateQuery from "../_custom-hook/use-update-query";
+import ClearUserTargetDialog from "./_component/clear-user-target-dialog";
 import SetUserTargetDialog from "./_component/set-user-target-dialog";
 import style from "./style";
 
@@ -48,6 +49,7 @@ const ClientComponent = ({
   quanity,
 }: ClientComponentType) => {
   const [selectedUser, setSelectedUser] = useState<UserRow>();
+  const [isClearOpen, setIsClearOpen] = useState(false);
   const router = useRouter();
   const updateQuery = useUpdateQuery();
 
@@ -85,6 +87,11 @@ const ClientComponent = ({
           inputs={[{ key: "deviceId", label: "Device id" }]}
           handleCLick={onSearchClick}
         />
+        <AppButton
+          label="Xóa tất cả target riêng"
+          type="secondary"
+          onClick={() => setIsClearOpen(true)}
+        />
       </Box>
       <AppTable
         rows={rows}
@@ -103,6 +110,12 @@ const ClientComponent = ({
           />
         )}
       />
+      {isClearOpen && (
+        <ClearUserTargetDialog
+          closeDialog={() => setIsClearOpen(false)}
+          onSubmit={() => router.refresh()}
+        />
+      )}
       {selectedUser && (
         <SetUserTargetDialog
           user={selectedUser}

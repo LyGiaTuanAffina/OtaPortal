@@ -19,6 +19,8 @@ const Header = () => {
         return "Danh sách bundle";
       case "/home/user":
         return "Danh sách user";
+      case "/home/error-report":
+        return "Danh sách lỗi";
     }
   }, [path]);
   return (
