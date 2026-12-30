@@ -53,7 +53,9 @@ const AppDropdown = <T,>({
         value={value}
         sx={style.autocomplete}
         onInputChange={(_, newInputValue, reason) => {
-          if (reason === "selectOption") {
+          // Không có tìm kiếm thì không cần giữ từ khóa. Nếu vẫn setState, React
+          // báo lỗi khi ô bị khóa lúc đang focus vì MUI gọi hàm này lúc render
+          if (!handleChangeKeyword || reason === "selectOption") {
             return;
           }
           setKeyword(newInputValue);

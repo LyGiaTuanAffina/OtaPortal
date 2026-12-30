@@ -21,8 +21,8 @@ type AppTableType<T> = {
   quanityOptions: number[];
   handleClick: (newFrom: number) => void;
   onQuanityChange: (newQuanity: number) => void;
-  // Nội dung cột cuối của mỗi dòng, ví dụ nút thao tác
-  renderAction?: (row: T) => ReactNode;
+  // Các cột cuối chứa nút thao tác, mỗi cột có tiêu đề riêng
+  actions?: { label: string; render: (row: T) => ReactNode }[];
 };
 
 const OPTION_COUNT = 5;
@@ -36,7 +36,7 @@ const AppTable = <T,>({
   quanityOptions,
   handleClick,
   onQuanityChange,
-  renderAction,
+  actions = [],
 }: AppTableType<T>) => {
   const [currentPageOptionIndex, setCurrentPageOptionIndex] = useState(0);
 
@@ -115,7 +115,11 @@ const AppTable = <T,>({
                 </TableCell>
               );
             })}
-            {renderAction && <TableCell sx={style.tableHeaderCell} />}
+            {actions.map((action) => (
+              <TableCell sx={style.tableHeaderCell} key={action.label}>
+                {action.label}
+              </TableCell>
+            ))}
           </TableRow>
         </TableHead>
         <TableBody>
@@ -129,9 +133,11 @@ const AppTable = <T,>({
                   >{`${row[field.key] ?? ""}`}</TableCell>
                 );
               })}
-              {renderAction && (
-                <TableCell sx={style.tableCell}>{renderAction(row)}</TableCell>
-              )}
+              {actions.map((action) => (
+                <TableCell sx={style.tableCell} key={action.label}>
+                  {action.render(row)}
+                </TableCell>
+              ))}
             </TableRow>
           ))}
         </TableBody>

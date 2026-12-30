@@ -1,6 +1,9 @@
 import { Theme } from "@emotion/react";
 import { SxProps } from "@mui/material";
 
+// Nút và nhãn cùng độ rộng để các dòng thẳng cột với nhau
+export const ACTION_WIDTH = "90px";
+
 const style = {
   page: {
     display: "flex",
@@ -12,18 +15,23 @@ const style = {
   searchBarContainer: {
     display: "flex",
     width: "100%",
-    justifyContent: "end",
+    justifyContent: "space-between",
+    gap: "10px",
   },
 
-  actions: {
+  filters: {
     display: "flex",
-    alignItems: "center",
-    justifyContent: "end",
     gap: "10px",
-    whiteSpace: "nowrap",
+  },
+
+  filter: {
+    width: "220px",
   },
 
   targetLabel: {
+    width: ACTION_WIDTH,
+    textAlign: "center",
+    fontSize: "14px",
     color: "#6200C8",
     fontWeight: 600,
     whiteSpace: "nowrap",

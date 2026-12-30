@@ -93,13 +93,18 @@ const ClientComponent = ({
         quanityOptions={[10, 20, 30]}
         handleClick={handleClick}
         onQuanityChange={onQuanityChange}
-        renderAction={(row) => (
-          <AppButton
-            label="Chi tiết"
-            type="secondary"
-            onClick={() => setSelectedReport(row)}
-          />
-        )}
+        actions={[
+          {
+            label: "Thao tác",
+            render: (row) => (
+              <AppButton
+                label="Chi tiết"
+                type="secondary"
+                onClick={() => setSelectedReport(row)}
+              />
+            ),
+          },
+        ]}
       />
       {selectedReport && (
         <ErrorDetailDialog

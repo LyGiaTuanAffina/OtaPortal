@@ -2,6 +2,7 @@ import { BaseHandler, Method } from "../base-handler";
 
 export type GetBundlesRequest = BaseGetRequest & {
   version?: string;
+  appId?: string;
   nativeVersionId?: string;
   platform?: string;
 };
@@ -16,6 +17,8 @@ export type Bundle = {
   id: string;
   version: string;
   nativeVersionId: string;
+  nativeVersion: string | null;
+  appName: string | null;
   platform: string;
   branch: string;
   commit: string;

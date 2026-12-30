@@ -102,13 +102,18 @@ const ClientComponent = ({
         quanityOptions={[10, 20, 30]}
         handleClick={handleClick}
         onQuanityChange={onQuanityChange}
-        renderAction={(row) => (
-          <AppButton
-            label="Đặt target"
-            type="secondary"
-            onClick={() => setSelectedUser(row)}
-          />
-        )}
+        actions={[
+          {
+            label: "Thao tác",
+            render: (row) => (
+              <AppButton
+                label="Target"
+                type="secondary"
+                onClick={() => setSelectedUser(row)}
+              />
+            ),
+          },
+        ]}
       />
       {isClearOpen && (
         <ClearUserTargetDialog

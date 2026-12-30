@@ -8,14 +8,35 @@ type BundlePageType = {
   searchParams: Promise<{ [key: string]: string | undefined }>;
 };
 
+// Backend cho lấy tối đa 100 dòng mỗi lần
+const MAX_OPTION_QUANITY = "100";
+
 const BundlePage = async ({ searchParams }: BundlePageType) => {
-  const { from, quanity, version } = await searchParams;
+  const { from, quanity, version, appId, nativeVersionId } =
+    await searchParams;
   const token = (await cookies()).get("token")?.value;
 
-  const restResponse = await ApiClient.getBundles(
-    { from, quanity, version },
-    token,
-  );
+  // Chưa chọn app thì chưa có danh sách native version để lọc
+  const [restResponse, getAppsResponse, getNativeVersionsResponse] =
+    await Promise.all([
+      ApiClient.getBundles(
+        {
+          from,
+          quanity,
+          version,
+          appId: appId || undefined,
+          nativeVersionId: nativeVersionId || undefined,
+        },
+        token,
+      ),
+      ApiClient.getApps({ quanity: MAX_OPTION_QUANITY }, token),
+      appId
+        ? ApiClient.getNativeVerions(
+            { appId, quanity: MAX_OPTION_QUANITY },
+            token,
+          )
+        : undefined,
+    ]);
   const getBundlesResponse = restResponse.data;
 
   if (!getBundlesResponse) {
@@ -26,15 +47,14 @@ const BundlePage = async ({ searchParams }: BundlePageType) => {
     id: bundle.id,
     version: bundle.version,
     platform: bundle.platform,
+    appName: bundle.appName,
     nativeVersionId: bundle.nativeVersionId,
+    nativeVersion: bundle.nativeVersion,
     branch: bundle.branch,
     commit: bundle.commit,
     isTarget: bundle.isTarget,
     rollbackBundleId: bundle.rollbackBundle?.id,
-    rollbackLabel: bundle.rollbackBundle
-      ? `${bundle.rollbackBundle.version} (id ${bundle.rollbackBundle.id})`
-      : "Chưa có",
-    fileQuanity: bundle.bundleLinks.length,
+    rollbackLabel: bundle.rollbackBundle?.version ?? "Chưa có",
     createdAt: new Date(bundle.createdAt).toLocaleString("vi-VN", {
       timeZone: "Asia/Ho_Chi_Minh",
     }),
@@ -47,6 +67,15 @@ const BundlePage = async ({ searchParams }: BundlePageType) => {
     <Box sx={style.page}>
       <ClientComponent
         rows={rows}
+        apps={(getAppsResponse.data?.list ?? []).map(({ id, name }) => ({
+          id,
+          name,
+        }))}
+        nativeVersions={(getNativeVersionsResponse?.data?.list ?? []).map(
+          ({ id, version }) => ({ id, name: version }),
+        )}
+        appId={appId ?? ""}
+        nativeVersionId={nativeVersionId ?? ""}
         total={getBundlesResponse.quanity}
         from={_from}
         quanity={_quanity}
