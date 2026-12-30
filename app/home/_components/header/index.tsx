@@ -11,8 +11,14 @@ const Header = () => {
     switch (path) {
       case "/home/app":
         return "Ứng dụng";
+      case "/home/native-version":
+        return "Native version";
       case "/home/build-bundle":
-        return "Build bundle"
+        return "Build bundle";
+      case "/home/bundle":
+        return "Danh sách bundle";
+      case "/home/user":
+        return "Danh sách user";
     }
   }, [path]);
   return (

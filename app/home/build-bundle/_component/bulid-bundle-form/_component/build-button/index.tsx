@@ -1,20 +1,18 @@
 import AppButton from "@/app/_components/app-button";
 import { CloneInstallPacakageRequest } from "@/utils/api/handlers/clone-install-package-handler";
 import { useFormContext } from "react-hook-form";
-import { FormValues } from "../../../../client-component";
+import { FormValues } from "../..";
 import { clonetInstallPackage } from "../../../../action";
-import { useState } from "react";
+import { toast } from "sonner";
 
 const BuildButton = () => {
-  const { handleSubmit } = useFormContext<FormValues>();
-  const [disableButton, setDiaableButton] = useState(false);
+  const { handleSubmit, formState } = useFormContext<FormValues>();
   const submit = async ({
     nativeVersion,
     branch,
     bundleVersion,
     platform,
   }: FormValues) => {
-    setDiaableButton(true);
     const cloneInstallPacakageRequest: CloneInstallPacakageRequest = {
       nativeVersionId: `${nativeVersion.id}`,
       branch: branch.name,
@@ -25,11 +23,14 @@ const BuildButton = () => {
     const restResponse = await clonetInstallPackage(
       cloneInstallPacakageRequest,
     );
+    if (restResponse.status !== 200) {
+      toast.error(`Đã có lỗi: ${restResponse.message}`);
+    }
   };
 
   return (
     <AppButton
-      disabled={disableButton}
+      disabled={formState.isSubmitting}
       label={"Build bundle"}
       onClick={handleSubmit(submit)}
     />

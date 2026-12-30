@@ -22,6 +22,8 @@ export enum Status {
   BUNDLE_UPLOAD_FAIL = "BUNDLE_UPLOAD_FAIL",
 }
 
+export const isFailStatus = (status: Status) => status.endsWith("_FAIL");
+
 export type BundleEventMap = Partial<Record<Status, BundleEvent[]>>;
 
 export type BundleEvent = {

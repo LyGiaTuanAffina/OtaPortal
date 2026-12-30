@@ -25,6 +25,21 @@ export const getBrachs = async (request: GetBranchsRequest) => {
   return restResponse;
 };
 
+export const buildBundle = async (env: Record<string, string>) => {
+  const token = (await cookies()).get("token")?.value;
+  const encodedEnv = Buffer.from(JSON.stringify(env), "utf-8").toString(
+    "base64",
+  );
+  const restResponse = await ApiClient.buildBundle({ env: encodedEnv }, token);
+  return restResponse;
+};
+
+export const rollbackBuildStatus = async (isReset: boolean) => {
+  const token = (await cookies()).get("token")?.value;
+  const restResponse = await ApiClient.rollbackBuildStatus({ isReset }, token);
+  return restResponse;
+};
+
 export const clonetInstallPackage = async (
   request: CloneInstallPacakageRequest,
 ) => {

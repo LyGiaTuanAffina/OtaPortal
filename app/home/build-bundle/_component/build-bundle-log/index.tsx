@@ -1,7 +1,8 @@
 import useSocket from "@/app/home/_custom-hook/use-socket";
 import { Box } from "@mui/material";
 import style from "./style";
-import { Status } from "@/utils/api/dto/app-event";
+import { isFailStatus, Status } from "@/utils/api/dto/app-event";
+import StatusActions from "../status-actions";
 import LogItem from "./_components/log-item";
 
 const BuildBundleLog = () => {
@@ -22,9 +23,11 @@ const BuildBundleLog = () => {
             title={_key}
             subTitle="ggg"
             consoleLogs={consoleLogs}
+            isError={isFailStatus(Status[_key])}
           />
         );
       })}
+      <StatusActions />
     </Box>
   );
 };

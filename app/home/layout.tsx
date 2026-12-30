@@ -1,4 +1,5 @@
 import { Box } from "@mui/material";
+import { Toaster } from "sonner";
 import style from "./style";
 import Menu from "./_components/menu";
 import Header from "./_components/header";
@@ -27,6 +28,7 @@ export default function HomeLayout({ children }: LayoutProps<"/home">) {
           <Box sx={style.mainPage}>{children}</Box>
         </Box>
       </Box>
+      <Toaster position="top-right" richColors closeButton />
     </SocketProvider>
   );
 }

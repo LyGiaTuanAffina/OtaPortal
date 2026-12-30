@@ -1,3 +1,4 @@
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Box, Button } from "@mui/material";
 import style from "./style";
 import { useState } from "react";
@@ -6,9 +7,16 @@ type LogItemType = {
   title: string;
   subTitle: string;
   consoleLogs: string[];
+  isError?: boolean;
 };
-const LogItem = ({ title, subTitle, consoleLogs }: LogItemType) => {
-  const [open, setOpen] = useState(false);
+const LogItem = ({
+  title,
+  subTitle,
+  consoleLogs,
+  isError = false,
+}: LogItemType) => {
+  // Bước lỗi thì mở sẵn để thấy ngay nguyên nhân
+  const [open, setOpen] = useState(isError);
   return (
     <Button
       sx={style.logItem}
@@ -16,12 +24,12 @@ const LogItem = ({ title, subTitle, consoleLogs }: LogItemType) => {
         setOpen(!open);
       }}
     >
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+      <Box sx={style.header}>
         <Box>
-          <Box sx={style.title}>{title}</Box>
+          <Box sx={[style.title, isError && style.errorTitle]}>{title}</Box>
           <Box sx={style.subTitle}>{subTitle}</Box>
         </Box>
-        <Box>xuống</Box>
+        <ExpandMoreIcon sx={[style.icon, open && style.activeIcon]} />
       </Box>
 
       <Box sx={[style.consoleContainer, open && style.activeConsoleContainer]}>

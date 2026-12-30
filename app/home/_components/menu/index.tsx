@@ -31,14 +31,29 @@ const MenuItem = ({ title, subTitle, path }: MenuItemType) => {
 const Menu = () => {
   const menuItems = useRef([
     {
+      title: "Build bundle",
+      subTitle: "Build bundle",
+      path: "/home/build-bundle",
+    },
+    {
       title: "Ứng dụng",
       subTitle: "App",
       path: "/home/app",
     },
     {
-      title: "Build bundle",
-      subTitle: "Build bundle",
-      path: "/home/build-bundle",
+      title: "Native version",
+      subTitle: "Native version",
+      path: "/home/native-version",
+    },
+    {
+      title: "Danh sách bundle",
+      subTitle: "Bundle",
+      path: "/home/bundle",
+    },
+    {
+      title: "Danh sách user",
+      subTitle: "User",
+      path: "/home/user",
     },
   ]);
   return (

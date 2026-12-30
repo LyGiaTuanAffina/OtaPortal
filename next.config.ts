@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // Không in tham số server action (mật khẩu, env) ra terminal khi chạy dev
+  logging: { serverFunctions: false },
   cacheComponents: false,
   partialPrefetching: false,
 };

@@ -6,11 +6,14 @@ const style = {
     display: "flex",
     height: "100%",
     justifyContent: "start",
+    overflow: "hidden",
   },
   page: {
     display: "flex",
     flexDirection: "column",
     flex: 1,
+    // Cho phép co lại nhỏ hơn nội dung, nếu không nội dung rộng sẽ đẩy cả view
+    minWidth: 0,
   },
   menuContainer: {
     width: "250px",
@@ -54,9 +57,9 @@ const style = {
   },
   mainPage: {
     padding: "24px 28px",
-    height: "100",
     flex: 1,
-    overflow: "scroll",
+    minHeight: 0,
+    overflow: "auto",
   },
 } satisfies Record<string, SxProps<Theme>>;
 

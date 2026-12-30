@@ -29,11 +29,21 @@ const LoginPage = () => {
         return;
       }
       setUserData({ username: data.username, token: token });
-      router.push("/home");
+      router.push("/home/app");
       return;
     }
 
-    toast.error(restResponse.message);
+    // Không có status nghĩa là portal không gọi được tới backend
+    if (!restResponse.status) {
+      toast.error("Không kết nối được tới server");
+      return;
+    }
+
+    toast.error(
+      restResponse.code === 1
+        ? "Sai tài khoản hoặc mật khẩu"
+        : restResponse.message,
+    );
   };
   return (
     <Box

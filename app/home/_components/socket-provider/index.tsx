@@ -1,99 +1,75 @@
 "use client";
-import {
-  createContext,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { createContext, ReactNode, useEffect, useState } from "react";
 
 import { BundleEvent, BundleEventMap, Status } from "@/utils/api/dto/app-event";
 import Cookies from "js-cookie";
-import { io, Socket } from "socket.io-client";
+import { io } from "socket.io-client";
 import EventType from "./event-type";
 
-export const SocketContext = createContext<{
+type BuildState = {
   bundleEventMap: BundleEventMap;
   currentStatus: Status | undefined;
-}>({
+};
+
+const INITIAL_STATE: BuildState = {
   bundleEventMap: {},
   currentStatus: undefined,
-});
+};
+
+export const SocketContext = createContext<BuildState>(INITIAL_STATE);
 
 const SocketProvider = ({ children }: { children: ReactNode }) => {
-  const [bundleEventMap, setBundleEventMap] = useState<BundleEventMap>({});
-  const currentStatus = useRef<Status>(undefined);
-  const connection = useRef<Socket>(undefined);
+  const [state, setState] = useState<BuildState>(INITIAL_STATE);
 
-  const addCurrentEventListener = useRef((_bundleEventMap: BundleEventMap) => {
-    const statuses = Object.keys(_bundleEventMap) as Status[];
-    currentStatus.current = statuses[statuses.length - 1];
-    setBundleEventMap(_bundleEventMap);
-  });
-
-  const connectSocket = useRef(() => {
+  useEffect(() => {
     const token = Cookies.get("token");
-    connection.current = io(process.env.NEXT_PUBLIC_SOCKET_URL, {
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL, {
       extraHeaders: {
         Authorization: `Bearer ${token}`,
       },
       reconnectionAttempts: 5,
     });
 
-    connection.current.on(
-      EventType.CURRENT_STATUS,
-      addCurrentEventListener.current,
-    );
-  });
+    // Backend luôn để trạng thái mới nhất ở cuối
+    socket.on(EventType.CURRENT_STATUS, (bundleEventMap: BundleEventMap) => {
+      const statuses = Object.keys(bundleEventMap) as Status[];
+      setState({
+        bundleEventMap,
+        currentStatus: statuses[statuses.length - 1],
+      });
+    });
 
-  const addNewStatusListener = useCallback(
-    (bundleEvent: BundleEvent) => {
-      const _key = bundleEvent.status;
-      let bundleEvents = bundleEventMap[_key];
-      if (!bundleEvents) {
-        bundleEvents = [];
+    socket.on(EventType.NEW_STATUS, (bundleEvent: BundleEvent) => {
+      const { status } = bundleEvent;
+      if (status === Status.AVAILABLE) {
+        // Đã về từ đầu nên bỏ log của lần trước
+        setState({
+          bundleEventMap: { [status]: [bundleEvent] },
+          currentStatus: status,
+        });
+        return;
       }
-      bundleEvents = [...bundleEvents, bundleEvent];
-      bundleEventMap[_key] = bundleEvents;
-      currentStatus.current = bundleEvent.status;
-      setBundleEventMap({ ...bundleEventMap });
-    },
-    [bundleEventMap],
-  );
+      setState((prev) => {
+        // Bỏ ra rồi thêm lại để trạng thái mới nhất nằm cuối, giống backend
+        const { [status]: events = [], ...others } = prev.bundleEventMap;
+        return {
+          bundleEventMap: { ...others, [status]: [...events, bundleEvent] },
+          currentStatus: status,
+        };
+      });
+    });
 
-  const disconnectSocket = useRef(() => {
-    connection.current?.off(
-      EventType.CURRENT_STATUS,
-      addCurrentEventListener.current,
-    );
-    connection.current?.disconnect();
-  });
-
-  useEffect(() => {
-    connection.current?.on(EventType.NEW_STATUS, addNewStatusListener);
+    socket.on(EventType.RESET_STATUS, () => {
+      setState({ bundleEventMap: {}, currentStatus: Status.AVAILABLE });
+    });
 
     return () => {
-      connection.current?.off(EventType.NEW_STATUS, addNewStatusListener);
+      socket.disconnect();
     };
-  }, [addNewStatusListener]);
-
-  useEffect(() => {
-    connectSocket.current();
-    return () => {
-      disconnectSocket.current();
-    };
-  }, [connectSocket]);
+  }, []);
 
   return (
-    <SocketContext.Provider
-      value={{
-        bundleEventMap: bundleEventMap,
-        currentStatus: currentStatus.current,
-      }}
-    >
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={state}>{children}</SocketContext.Provider>
   );
 };
 

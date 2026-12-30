@@ -9,7 +9,7 @@ import {
 } from "@mui/material";
 import style from "./style";
 import AppButton from "../app-button";
-import { useCallback, useMemo, useState } from "react";
+import { ReactNode, useCallback, useMemo, useState } from "react";
 import AppDropdown from "../app-dropdown";
 
 type AppTableType<T> = {
@@ -21,6 +21,8 @@ type AppTableType<T> = {
   quanityOptions: number[];
   handleClick: (newFrom: number) => void;
   onQuanityChange: (newQuanity: number) => void;
+  // Nội dung cột cuối của mỗi dòng, ví dụ nút thao tác
+  renderAction?: (row: T) => ReactNode;
 };
 
 const OPTION_COUNT = 5;
@@ -34,6 +36,7 @@ const AppTable = <T,>({
   quanityOptions,
   handleClick,
   onQuanityChange,
+  renderAction,
 }: AppTableType<T>) => {
   const [currentPageOptionIndex, setCurrentPageOptionIndex] = useState(0);
 
@@ -112,6 +115,7 @@ const AppTable = <T,>({
                 </TableCell>
               );
             })}
+            {renderAction && <TableCell sx={style.tableHeaderCell} />}
           </TableRow>
         </TableHead>
         <TableBody>
@@ -125,6 +129,9 @@ const AppTable = <T,>({
                   >{`${row[field.key] ?? ""}`}</TableCell>
                 );
               })}
+              {renderAction && (
+                <TableCell sx={style.tableCell}>{renderAction(row)}</TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
