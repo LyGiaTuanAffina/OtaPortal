@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { FormValues } from "../..";
 import { getBrachs } from "@/app/home/build-bundle/action";
+import { toast } from "sonner";
 
 const BranchPicker = () => {
   const [branchs, setBranchs] = useState<Branch[]>([]);
@@ -24,7 +25,11 @@ const BranchPicker = () => {
     const restResponse = await getBrachs(getBranchRequest);
     if (restResponse.status === 200 && restResponse.data) {
       setBranchs(restResponse.data.branchs);
+      return;
     }
+    toast.error(`Không tải được nhánh: ${restResponse.message}`, {
+      id: "load-branchs",
+    });
   }, [setBranchs, app]);
 
   useEffect(() => {

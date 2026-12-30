@@ -10,6 +10,7 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { getNativeVersions } from "../../../../action";
 import AppDropdown from "@/app/_components/app-dropdown";
 import { FormValues } from "../..";
+import { toast } from "sonner";
 
 const NativeVersionPicker = () => {
   const [nativeVersions, setNativeVersions] = useState<NativeVersion[]>([]);
@@ -29,7 +30,11 @@ const NativeVersionPicker = () => {
       const restResponse = await getNativeVersions(getNativeVerionRequest);
       if (restResponse.status === 200 && restResponse.data) {
         setNativeVersions(restResponse.data.list);
+        return;
       }
+      toast.error(`Không tải được native version: ${restResponse.message}`, {
+        id: "load-native-versions",
+      });
     },
     [setNativeVersions, app],
   );

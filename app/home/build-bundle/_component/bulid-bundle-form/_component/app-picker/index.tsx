@@ -6,6 +6,7 @@ import { GetAppsRequest } from "@/utils/api/handlers/get-apps-handler";
 import { useCallback, useEffect, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { getApps } from "../../../../action";
+import { toast } from "sonner";
 
 const AppPicker = () => {
   const [apps, setApps] = useState<App[]>([]);
@@ -16,7 +17,11 @@ const AppPicker = () => {
       const restResponse = await getApps(getAppsRequest);
       if (restResponse.status === 200 && restResponse.data) {
         setApps(restResponse.data.list);
+        return;
       }
+      toast.error(`Không tải được ứng dụng: ${restResponse.message}`, {
+        id: "load-apps",
+      });
     },
     [setApps],
   );

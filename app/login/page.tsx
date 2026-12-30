@@ -25,7 +25,7 @@ const LoginPage = () => {
     if (restResponse.status === 200) {
       const token = restResponse.data?.token;
       if (!token) {
-        toast.error("Đã có lỗi xẩy ra");
+        toast.error("Đã có lỗi xảy ra");
         return;
       }
       setUserData({ username: data.username, token: token });

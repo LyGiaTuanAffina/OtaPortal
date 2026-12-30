@@ -5,6 +5,7 @@ import { BundleEvent, BundleEventMap, Status } from "@/utils/api/dto/app-event";
 import Cookies from "js-cookie";
 import { io } from "socket.io-client";
 import EventType from "./event-type";
+import notifyBuildStatus from "./notify-build-status";
 
 type BuildState = {
   bundleEventMap: BundleEventMap;
@@ -30,17 +31,25 @@ const SocketProvider = ({ children }: { children: ReactNode }) => {
       reconnectionAttempts: 5,
     });
 
+    // Mỗi trạng thái có thể gửi nhiều dòng log, chỉ thông báo ở dòng đầu
+    let lastStatus: Status | undefined;
+
     // Backend luôn để trạng thái mới nhất ở cuối
     socket.on(EventType.CURRENT_STATUS, (bundleEventMap: BundleEventMap) => {
       const statuses = Object.keys(bundleEventMap) as Status[];
+      lastStatus = statuses[statuses.length - 1];
       setState({
         bundleEventMap,
-        currentStatus: statuses[statuses.length - 1],
+        currentStatus: lastStatus,
       });
     });
 
     socket.on(EventType.NEW_STATUS, (bundleEvent: BundleEvent) => {
       const { status } = bundleEvent;
+      if (status !== lastStatus) {
+        lastStatus = status;
+        notifyBuildStatus(bundleEvent);
+      }
       if (status === Status.AVAILABLE) {
         // Đã về từ đầu nên bỏ log của lần trước
         setState({
@@ -60,6 +69,7 @@ const SocketProvider = ({ children }: { children: ReactNode }) => {
     });
 
     socket.on(EventType.RESET_STATUS, () => {
+      lastStatus = Status.AVAILABLE;
       setState({ bundleEventMap: {}, currentStatus: Status.AVAILABLE });
     });
 

@@ -28,11 +28,16 @@ const BuildButton = () => {
     }
   };
 
+  // Các ô trong form không hiện lỗi riêng nên báo chung ở đây
+  const onInvalid = () => {
+    toast.error("Vui lòng nhập đủ thông tin để build");
+  };
+
   return (
     <AppButton
       disabled={formState.isSubmitting}
       label={"Build bundle"}
-      onClick={handleSubmit(submit)}
+      onClick={handleSubmit(submit, onInvalid)}
     />
   );
 };
