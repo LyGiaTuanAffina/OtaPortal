@@ -5,13 +5,13 @@ import AppTable from "@/app/_components/app-table";
 import { App } from "@/utils/api/handlers/add-app-handler";
 import { Box } from "@mui/system";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import useUpdateQuery from "../_custom-hook/use-update-query";
 import AddAppDialog from "./_component/add-app-dialog";
 import style from "./style";
 
 type ClientComponentType = {
-  getAppResponse?: BaseGetResponse<App>;
+  getAppResponse: BaseGetResponse<App>;
   from: number;
   quanity: number;
 };
@@ -26,9 +26,7 @@ const ClientComponent = ({
 
   const updateQuery = useUpdateQuery();
 
-  const apps = useMemo(() => {
-    return getAppResponse ? getAppResponse.list : [];
-  }, [getAppResponse]);
+  const apps = getAppResponse.list;
 
   const openDialog = useCallback(() => {
     setOpen(true);
@@ -57,7 +55,10 @@ const ClientComponent = ({
 
   const onSearchClick = useCallback(
     (data: Record<string, string>) => {
-      updateQuery([{ key: "name", value: data.name }]);
+      updateQuery([
+        { key: "name", value: data.name },
+        { key: "from", value: "0" },
+      ]);
     },
     [updateQuery]
   );
@@ -69,10 +70,6 @@ const ClientComponent = ({
     { label: "Ngày tạo", key: "createdAt" },
     { label: "Mô tả", key: "description" },
   ];
-
-  if (!getAppResponse) {
-    return <></>;
-  }
 
   return (
     <>

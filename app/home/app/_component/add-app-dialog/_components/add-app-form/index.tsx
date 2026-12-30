@@ -41,23 +41,25 @@ const AddAppForm = ({ closeDialog, onSubmit }: AddAppFormType) => {
       try {
         const restResponse = await addAppAction(data);
         if (restResponse.status !== 200) {
-          toast.success(`Đã có lỗi: ${restResponse.message}`);
+          toast.error(`Đã có lỗi: ${restResponse.message}`);
           return;
         }
 
         const app = restResponse.data;
         if (!app) {
-          toast.success("Đã có lỗi xẩy ra");
+          toast.error("Đã có lỗi xảy ra");
           return;
         }
 
+        toast.success("Đã thêm ứng dụng");
+        closeDialog();
         onSubmit(app);
       } finally {
         methods.setValue("cancelDisabled", false);
         methods.setValue("loading", false);
       }
     },
-    [methods, onSubmit]
+    [methods, closeDialog, onSubmit]
   );
 
   return (
@@ -105,6 +107,7 @@ const AddAppForm = ({ closeDialog, onSubmit }: AddAppFormType) => {
                 label={"Lưu"}
                 onClick={methods.handleSubmit(submit)}
                 loading={field.value}
+                disabled={field.value}
               />
             );
           }}

@@ -15,6 +15,10 @@ const AppPage = async ({ searchParams }: AppPageType) => {
   const restResponse = await ApiClient.getApps({ from, quanity, name }, token);
   const getAppResponse = restResponse.data;
 
+  if (!getAppResponse) {
+    return <Box>Không tải được danh sách ứng dụng</Box>;
+  }
+
   const _from = Number(from ? from : 0);
   const _quanity = Number(quanity ? quanity : 10);
 
