@@ -15,9 +15,15 @@ const MAX_MESSAGE_LENGTH = 150;
 
 // Build chạy lâu nên thông báo được giữ tới khi người dùng tự đóng, dùng chung id
 // để lần build sau thay thông báo của lần trước
-const TOAST_OPTIONS = { id: "build-status", duration: Infinity };
+const TOAST_ID = "build-status";
+const TOAST_OPTIONS = { id: TOAST_ID, duration: Infinity };
 
-// Chỉ báo khi có bước lỗi hoặc khi upload xong, các bước ở giữa xem trong log
+export const dismissBuildStatus = () => {
+  toast.dismiss(TOAST_ID);
+};
+
+// Chỉ báo khi có bước lỗi, khi cần nhập env và khi upload xong, các bước còn lại
+// xem trong log
 const notifyBuildStatus = ({ status, message }: BundleEvent) => {
   if (isFailStatus(status)) {
     const firstLine = message.trim().split("\n")[0];
@@ -28,12 +34,24 @@ const notifyBuildStatus = ({ status, message }: BundleEvent) => {
     return;
   }
 
+  if (status === Status.INSTALL_SUCCESS) {
+    toast.success("Đã cài package xong", {
+      ...TOAST_OPTIONS,
+      description: "Vào màn Build bundle để nhập env và build tiếp",
+    });
+    return;
+  }
+
   if (status === Status.BUNDLE_UPLOAD_SUCCESS) {
     toast.success("Build và upload bundle thành công", {
       ...TOAST_OPTIONS,
       description: undefined,
     });
+    return;
   }
+
+  // Đã sang bước khác nên thông báo cũ không còn đúng
+  dismissBuildStatus();
 };
 
 export default notifyBuildStatus;

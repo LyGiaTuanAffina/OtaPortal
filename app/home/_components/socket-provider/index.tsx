@@ -5,7 +5,7 @@ import { BundleEvent, BundleEventMap, Status } from "@/utils/api/dto/app-event";
 import Cookies from "js-cookie";
 import { io } from "socket.io-client";
 import EventType from "./event-type";
-import notifyBuildStatus from "./notify-build-status";
+import notifyBuildStatus, { dismissBuildStatus } from "./notify-build-status";
 
 type BuildState = {
   bundleEventMap: BundleEventMap;
@@ -70,6 +70,7 @@ const SocketProvider = ({ children }: { children: ReactNode }) => {
 
     socket.on(EventType.RESET_STATUS, () => {
       lastStatus = Status.AVAILABLE;
+      dismissBuildStatus();
       setState({ bundleEventMap: {}, currentStatus: Status.AVAILABLE });
     });
 

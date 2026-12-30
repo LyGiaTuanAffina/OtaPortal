@@ -4,6 +4,7 @@ import style from "./style";
 import { isFailStatus, Status } from "@/utils/api/dto/app-event";
 import StatusActions from "../status-actions";
 import LogItem from "./_components/log-item";
+import STATUS_DESCRIPTION from "./status-description";
 
 const BuildBundleLog = () => {
   const { bundleEventMap } = useSocket();
@@ -21,7 +22,7 @@ const BuildBundleLog = () => {
           <LogItem
             key={_key}
             title={_key}
-            subTitle="ggg"
+            subTitle={STATUS_DESCRIPTION[Status[_key]]}
             consoleLogs={consoleLogs}
             isError={isFailStatus(Status[_key])}
           />
