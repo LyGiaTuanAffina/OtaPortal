@@ -6,6 +6,7 @@ import { Box } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import useUpdateQuery from "../_custom-hook/use-update-query";
+import SetRollbackDialog from "./_component/set-rollback-dialog";
 import SetTargetDialog from "./_component/set-target-dialog";
 import style from "./style";
 
@@ -17,6 +18,8 @@ export type BundleRow = {
   branch: string;
   commit: string;
   isTarget: boolean;
+  rollbackBundleId?: string;
+  rollbackLabel: string;
   fileQuanity: number;
   createdAt: string;
 };
@@ -36,6 +39,7 @@ const fields: { label: string; key: keyof BundleRow }[] = [
   { label: "Nhánh", key: "branch" },
   { label: "Commit", key: "commit" },
   { label: "Số file", key: "fileQuanity" },
+  { label: "Rollback về", key: "rollbackLabel" },
   { label: "Ngày tạo", key: "createdAt" },
 ];
 
@@ -46,6 +50,7 @@ const ClientComponent = ({
   quanity,
 }: ClientComponentType) => {
   const [selectedBundle, setSelectedBundle] = useState<BundleRow>();
+  const [rollbackBundle, setRollbackBundle] = useState<BundleRow>();
   const router = useRouter();
   const updateQuery = useUpdateQuery();
 
@@ -93,22 +98,36 @@ const ClientComponent = ({
         quanityOptions={[10, 20, 30]}
         handleClick={handleClick}
         onQuanityChange={onQuanityChange}
-        renderAction={(row) =>
-          row.isTarget ? (
-            <Box sx={style.targetLabel}>Đang là target</Box>
-          ) : (
+        renderAction={(row) => (
+          <Box sx={style.actions}>
+            {row.isTarget ? (
+              <Box sx={style.targetLabel}>Đang là target</Box>
+            ) : (
+              <AppButton
+                label="Đặt làm target"
+                type="secondary"
+                onClick={() => setSelectedBundle(row)}
+              />
+            )}
             <AppButton
-              label="Đặt làm target"
+              label="Cập nhật rollback"
               type="secondary"
-              onClick={() => setSelectedBundle(row)}
+              onClick={() => setRollbackBundle(row)}
             />
-          )
-        }
+          </Box>
+        )}
       />
       {selectedBundle && (
         <SetTargetDialog
           bundle={selectedBundle}
           closeDialog={() => setSelectedBundle(undefined)}
+          onSubmit={() => router.refresh()}
+        />
+      )}
+      {rollbackBundle && (
+        <SetRollbackDialog
+          bundle={rollbackBundle}
+          closeDialog={() => setRollbackBundle(undefined)}
           onSubmit={() => router.refresh()}
         />
       )}

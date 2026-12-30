@@ -30,6 +30,10 @@ const BundlePage = async ({ searchParams }: BundlePageType) => {
     branch: bundle.branch,
     commit: bundle.commit,
     isTarget: bundle.isTarget,
+    rollbackBundleId: bundle.rollbackBundle?.id,
+    rollbackLabel: bundle.rollbackBundle
+      ? `${bundle.rollbackBundle.version} (id ${bundle.rollbackBundle.id})`
+      : "Chưa có",
     fileQuanity: bundle.bundleLinks.length,
     createdAt: new Date(bundle.createdAt).toLocaleString("vi-VN", {
       timeZone: "Asia/Ho_Chi_Minh",

@@ -22,6 +22,7 @@ export type Bundle = {
   createdAt: string;
   bundleLinks: BundleLink[];
   isTarget: boolean;
+  rollbackBundle: { id: string; version: string } | null;
 };
 
 export class GetBundlesHandler extends BaseHandler<BaseGetResponse<Bundle>> {

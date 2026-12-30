@@ -12,6 +12,10 @@ import CloneInstallPacakageHandler, {
 } from "./handlers/clone-install-package-handler";
 
 import {
+  CreateRollbackHandler,
+  CreateRollbackRequest,
+} from "./handlers/create-rollback-handler";
+import {
   CreateTargetBundleHandler,
   CreateTargetBundleRequest,
 } from "./handlers/create-target-bundle-handler";
@@ -46,6 +50,7 @@ class ApiClient {
     new AddNativeVersionHandler();
   private static readonly createTargetBundleHandler =
     new CreateTargetBundleHandler();
+  private static readonly createRollbackHandler = new CreateRollbackHandler();
   private static readonly setUserTargetHandler = new SetUserTargetHandler();
   private static readonly getUsersHandler = new GetUsersHandler();
   private static readonly getBundlesHandler = new GetBundlesHandler();
@@ -87,6 +92,10 @@ class ApiClient {
     token?: string,
   ) {
     return this.createTargetBundleHandler.callApi(request, token);
+  }
+
+  public static createRollback(request: CreateRollbackRequest, token?: string) {
+    return this.createRollbackHandler.callApi(request, token);
   }
 
   public static setUserTarget(request: SetUserTargetRequest, token?: string) {

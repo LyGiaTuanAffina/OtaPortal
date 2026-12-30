@@ -15,6 +15,14 @@ const style = {
     justifyContent: "end",
   },
 
+  actions: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "end",
+    gap: "10px",
+    whiteSpace: "nowrap",
+  },
+
   targetLabel: {
     color: "#6200C8",
     fontWeight: 600,
